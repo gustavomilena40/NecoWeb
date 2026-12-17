@@ -1,0 +1,45 @@
+/* Galeria de tiro ao alvo (js/neco/motor/galeria): passantes clicáveis, "+10" e o HUD com recorde. */
+
+/* passante = .motor-ator (zero de tamanho, nos pés); só o sprite recebe toque, e só se for alvo */
+.passante { pointer-events: none; will-change: translate; }
+.passante .spr { pointer-events: none; }
+.passante.galeria-alvo .spr { pointer-events: auto; cursor: crosshair; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+/* folga de 12 px em volta do sprite pra acertar no dedo */
+.passante.galeria-alvo .spr::before { content: "; position: absolute; inset: -12px; }
+.passante.galeria-acertado { z-index: 2; }
+.desfile-pausado .passante { visibility: hidden; }
+.neco-raiz.calma .passante { display: none; }
+
+/* "+10" subindo */
+.galeria-fx { position: fixed; inset: 0; z-index: 42; overflow: hidden; pointer-events: none; }
+.galeria-mais {
+  position: absolute;
+  font: 900 20px/1 "Neco Cinzel", serif;
+  color: #f8d46e;
+  text-shadow: 0 2px 0 #000, 0 0 8px rgba(0, 0, 0, .6);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.galeria-mais.combo { color: #ff7a5c; font-size: 24px; }
+
+/* HUD no canto (aparece depois do 1º acerto) */
+.galeria-hud {
+  position: fixed;
+  /* embaixo, no meio: em cima ficam a faixa do ensaio e o "Modo rápido"; nos cantos de baixo, "Meus votos" e "Acalma" */
+  left: 50%;
+  translate: -50% 0;
+  bottom: calc(118px + env(safe-area-inset-bottom));
+  z-index: 20; /* abaixo dos modais e do painel (40+) */
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(10, 6, 14, .78);
+  border: 1px solid rgba(248, 212, 110, .45);
+  color: #f7eee8;
+  font: 500 13px/1.4 system-ui, sans-serif;
+  pointer-events: none;
+}
+.galeria-hud b { color: #f8d46e; }
+.galeria-hud.pulsa { animation: galeria-pulsa .25s ease-out; }
+@keyframes galeria-pulsa { 50% { scale: 1.15; } }
+.neco-raiz.calma .galeria-hud, .neco-raiz.calma .galeria-fx { display: none; }
+@media (prefers-reduced-motion: reduce) { .galeria-hud.pulsa { animation: none; } }

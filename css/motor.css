@@ -1,0 +1,43 @@
+/* Motor da Neco (js/neco/motor): atores, portais, balões e carimbo. Nunca bloqueia clique. */
+.motor { position: fixed; inset: 0; z-index: 32; overflow: hidden; pointer-events: none; }
+.motor-cena { position: absolute; inset: 0; }
+
+/* ator: posicionado pelos pés (translate), o corpo vira, o balão não */
+.motor-ator { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+/* efeito de golpe (motor/golpes.js): dentro do corpo, origem nos pés; "mistura" = brilho aditivo do original */
+.motor-fx { position: absolute; pointer-events: none; }
+.motor-fx.mistura { mix-blend-mode: screen; }
+.motor-corpo { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.motor-corpo > .spr { position: absolute; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .45)); }
+.motor-balao {
+  position: absolute; left: 0; translate: -50% 0; width: max-content; max-width: 180px;
+  padding: 4px 10px; background: #fff; color: #140a14; border: 2px solid #140a14; border-radius: 12px;
+  font: 700 16px/1.1 "Neco Mao", "Comic Sans MS", cursive; text-align: center; white-space: normal;
+  animation: motor-balao .18s cubic-bezier(.2, 1.6, .4, 1) both;
+}
+.motor-balao::after {
+  content: "; position: absolute; left: 50%; bottom: -7px; width: 10px; height: 10px; translate: -50% 0; rotate: 45deg;
+  background: #fff; border: 2px solid #140a14; border-top: 0; border-left: 0;
+}
+@keyframes motor-balao { from { scale: .4; opacity: 0; } }
+
+/* portal no chão: elipse girando roxo/dourado com o buraco escuro no meio */
+.motor-portal { position: absolute; translate: -50% -50%; scale: 0 0; transition: scale .25s cubic-bezier(.2, 1.5, .4, 1); }
+.motor-portal.aberto { scale: 1 .34; }
+.motor-portal > i {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle, #0b0410 0 42%, transparent 46%),
+    conic-gradient(#9d6bd1, #f8d46e, #ff4f3a, #9d6bd1, #f8d46e, #ff4f3a, #9d6bd1);
+  box-shadow: 0 0 18px 6px rgba(157, 107, 209, .7);
+  animation: motor-gira .7s linear infinite;
+}
+@keyframes motor-gira { to { rotate: 1turn; } }
+
+/* carimbo da visita */
+.motor-carimbo {
+  position: absolute; translate: -50% -50%; rotate: -12deg; padding: 4px 10px;
+  border: 4px double #c3122e; border-radius: 8px; color: #c3122e; background: rgba(255, 255, 255, .9);
+  font: 900 clamp(13px, 3.6vw, 18px)/1.05 "Neco Cinzel", serif; letter-spacing: .04em; white-space: nowrap;
+  animation: motor-carimba .35s cubic-bezier(.2, 1.8, .4, 1) both;
+}
+@keyframes motor-carimba { from { scale: 3; opacity: 0; } }

@@ -1,0 +1,13 @@
+/* Engine: sprites em tira (CSS steps) e o feixe do laser. */
+
+/* sprites */
+.spr {
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  animation: run var(--t) steps(var(--n)) infinite;
+}
+@keyframes run { from { background-position: 0 0; } to { background-position: calc(var(--w) * -1) 0; } }
+.ouro { filter: sepia(1) saturate(5) hue-rotate(-12deg) brightness(1.15) contrast(1.15); }
+
+/* feixe real do laser */
+.feixe { position: fixed; z-index: 61; pointer-events: none; mix-blend-mode: screen; }

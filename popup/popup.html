@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>NecoWeb</title>
+<link rel="stylesheet" href="../css/sprite.css">
+<link rel="stylesheet" href="popup.css">
+<script type="module" src="popup.js"></script>
+</head>
+<body>
+<header>
+  <div class="palco"><div class="spr" id="neco"></div></div>
+  <div>
+    <h1>Neco</h1>
+    <p id="humor"></p>
+  </div>
+  <label class="chave"><input type="checkbox" data-cfg="ligada"><span>Ligada</span></label>
+</header>
+
+<main id="opcoes">
+  <p class="aviso" id="aviso" hidden></p>
+
+  <section id="pedidos">
+    <div class="linha">
+      <select id="cena" aria-label="O que ela vai fazer"></select>
+      <button type="button" id="fazer">Faz aí</button>
+    </div>
+  </section>
+
+  <fieldset>
+    <legend>Quanto ela apronta</legend>
+    <div class="modos">
+      <label><input type="radio" name="modo" value="quieta"><span>Quieta</span></label>
+      <label><input type="radio" name="modo" value="leve"><span>Leve</span></label>
+      <label><input type="radio" name="modo" value="normal"><span>Normal</span></label>
+      <label><input type="radio" name="modo" value="caos"><span>Caos</span></label>
+    </div>
+  </fieldset>
+
+  <div class="linha"><label for="ganho">Volume</label><input type="range" id="ganho" min="0" max="2" step="0.1"></div>
+  <div class="linha"><label for="tamanho">Tamanho</label>
+    <select id="tamanho"><option value="1.5">Pequena</option><option value="2">Normal</option><option value="3">Grande</option><option value="4">Enorme</option></select></div>
+
+  <label class="opcao"><input type="checkbox" data-cfg="mexer"><span>Pode bagunçar a página<small>Treme, vira e picha por uns segundos. Sempre volta ao normal.</small></span></label>
+  <label class="opcao"><input type="checkbox" data-cfg="vinganca"><span>Vingança<small>Cutucar demais chama a chefe. Esc foge.</small></span></label>
+  <label class="opcao"><input type="checkbox" data-cfg="galeria"><span>Tiro ao alvo<small id="recorde">Necos passam no chão da tela.</small></span></label>
+  <label class="opcao"><input type="checkbox" data-cfg="cartola"><span>Cartola</span></label>
+  <label class="opcao" id="linha-site"><input type="checkbox" id="site"><span>Entra em <b id="host"></b></span></label>
+</main>
+</body>
+</html>

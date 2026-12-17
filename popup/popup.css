@@ -1,0 +1,41 @@
+@font-face { font-family: "Neco Cinzel"; font-weight: 900; src: url(../assets/fontes/cinzel.woff2); }
+
+:root {
+  color-scheme: dark;
+  --fundo: #1c0d1b; --borda: #572f55; --dourado: #f8d46e; --texto: #f7eee8; --texto-2: #b9b3c9; --tapete: #8f1b2a;
+  accent-color: var(--dourado);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; width: 310px; background: var(--fundo); color: var(--texto); font: 14px/1.35 system-ui, sans-serif; }
+
+header { display: flex; align-items: flex-end; gap: 12px; padding: 14px 14px 12px; border-bottom: 10px solid var(--tapete); }
+.palco { width: 60px; height: 90px; display: flex; align-items: flex-end; margin-bottom: -18px; }
+h1 { margin: 0; font: 900 24px/1 "Neco Cinzel", serif; color: var(--dourado); }
+#humor { margin: 3px 0 0; color: var(--texto-2); font-size: 13px; }
+.chave { margin-left: auto; align-self: center; display: flex; gap: 6px; align-items: center; cursor: pointer; }
+
+main { display: grid; gap: 10px; padding: 14px; }
+body.desligada main { opacity: .45; }
+.aviso { margin: 0; padding: 8px 10px; border: 1px solid var(--borda); border-radius: 8px; color: var(--texto-2); font-size: 13px; }
+.linha { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.linha input[type="range"] { width: 170px; }
+select, button { font: inherit; color: var(--texto); background: #2a1528; border: 1px solid var(--borda); border-radius: 8px; padding: 6px 8px; }
+#cena { flex: 1; min-width: 0; }
+button { background: var(--dourado); color: var(--fundo); border-color: var(--dourado); font-weight: 700; cursor: pointer; padding: 6px 14px; }
+button:disabled, select:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 2px solid var(--dourado); outline-offset: 2px; }
+
+fieldset { margin: 0; padding: 0; border: 0; }
+legend { padding: 0; margin-bottom: 5px; }
+.modos { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--borda); border-radius: 8px; overflow: hidden; }
+.modos label { text-align: center; cursor: pointer; }
+.modos input { position: absolute; opacity: 0; }
+.modos span { display: block; padding: 6px 2px; }
+.modos input:checked + span { background: var(--dourado); color: var(--fundo); font-weight: 700; }
+.modos input:focus-visible + span { outline: 2px solid var(--texto); outline-offset: -3px; border-radius: 8px; }
+
+.opcao { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
+.opcao input { margin: 3px 0 0; }
+.opcao small { display: block; color: var(--texto-2); font-size: 12px; }
+#host { overflow-wrap: anywhere; }

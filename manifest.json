@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "NecoWeb",
+  "version": "0.1.0",
+  "description": "A Neco-Arc mora no seu navegador. Ninguém convidou.",
+  "minimum_chrome_version": "114",
+  "icons": {
+    "16": "assets/icone-16.png",
+    "32": "assets/icone-32.png",
+    "48": "assets/icone-48.png",
+    "128": "assets/icone-128.png"
+  },
+  "permissions": ["storage"],
+  "action": {
+    "default_title": "NecoWeb",
+    "default_popup": "popup/popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*", "file:///*"],
+      "js": ["conteudo.js"],
+      "css": ["css/pagina.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["js/*", "css/*", "assets/*"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

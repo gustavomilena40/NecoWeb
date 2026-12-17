@@ -1,0 +1,50 @@
+/* A casa da Neco: raiz dentro do Shadow DOM, a Moradora, e o que antes vinha do CSS do site. */
+
+.neco-raiz {
+  --roxo: #572f55;
+  --dourado: #f8d46e;
+  --texto: #f7eee8;
+  --texto-2: #aca8bd;
+  --laser: #ff4f3a;
+  --escuro: #1c0d1b;
+  position: fixed; inset: 0; pointer-events: none;
+  color: var(--texto);
+  font: 16px/1.45 system-ui, sans-serif;
+}
+.neco-raiz *, .neco-raiz *::before, .neco-raiz *::after { box-sizing: border-box; }
+.neco-raiz button { font: inherit; color: inherit; }
+.neco-raiz [hidden] { display: none !important; }
+
+/* a Neco principal: só o sprite recebe o mouse; o resto da tela é da página */
+.casa { position: absolute; inset: 0; z-index: 34; overflow: hidden; }
+.moradora .motor-corpo > .spr:not(.motor-fx) {
+  pointer-events: auto; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.moradora.na-mao .motor-corpo > .spr { cursor: grabbing; }
+.moradora .motor-balao { z-index: 1; }
+.cercado .casa { z-index: 61; }
+.cercado .moradora .spr { pointer-events: none !important; }
+
+/* fúria acumulada */
+.brava .moradora .motor-corpo > .spr { filter: drop-shadow(0 0 4px rgba(255, 79, 58, .7)); }
+.furia-2 .moradora .motor-corpo > .spr, .furia-3 .moradora .motor-corpo > .spr { filter: drop-shadow(0 0 8px rgba(255, 79, 58, .9)) saturate(1.4) hue-rotate(-10deg); }
+.furia-4 .moradora .motor-corpo > .spr, .furia-5 .moradora .motor-corpo > .spr { filter: drop-shadow(0 0 12px #ff4f3a) saturate(1.8) hue-rotate(-20deg) brightness(.9); }
+
+/* tiro ao alvo: a faixa do chão por onde os passantes cruzam */
+.tapete { position: absolute; left: 0; right: 0; bottom: 0; height: 150px; z-index: 31; overflow: hidden; }
+
+/* horda */
+.filhote { position: absolute; left: 0; transform: translateX(-80px); animation: corre 5s linear forwards; }
+@keyframes corre { to { transform: translateX(calc(100vw + 40px)); } }
+
+/* recado do telefone */
+.toast {
+  position: absolute; left: 12px; bottom: 24px; display: flex; align-items: center; gap: 8px;
+  max-width: calc(100% - 24px); padding: 6px 16px 6px 8px; background: #2a1528; color: var(--texto);
+  border: 2px solid var(--roxo); border-radius: 999px; font-size: 14px;
+  opacity: 0; transform: translateY(20px); transition: opacity .3s, transform .3s;
+}
+.toast.visivel { opacity: 1; transform: none; }
+
+@keyframes desce { from { translate: 0 -120%; } }
+@keyframes surge { from { transform: rotate(-2deg) scale(.3); opacity: 0; } }

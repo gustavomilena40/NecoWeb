@@ -1,0 +1,113 @@
+/* Vingança: cerco, chefe, comida e a fase de acalmar. */
+
+/* vingança: o cerco */
+.cerco {
+  pointer-events: auto;
+  position: fixed; inset: 0; z-index: 60; overflow: hidden;
+  background: radial-gradient(ellipse at center, rgba(143, 27, 42, .15), rgba(60, 0, 10, .6));
+  touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair;
+  animation: cerco-entra .4s ease-out;
+}
+@keyframes cerco-entra { from { opacity: 0; } }
+.cerco.dano { animation: dano .25s; }
+@keyframes dano { 0% { box-shadow: inset 0 0 0 0 rgba(255, 79, 58, .0); } 40% { box-shadow: inset 0 0 120px 30px rgba(255, 79, 58, .7); } 100% { box-shadow: inset 0 0 0 0 rgba(255, 79, 58, 0); } }
+.cerco.nocaute { background: radial-gradient(ellipse at center, rgba(0, 0, 0, .4), rgba(20, 0, 5, .9)); }
+.cerco-hud {
+  position: absolute; top: 10px; left: 50%; translate: -50% 0; z-index: 2;
+  display: grid; justify-items: center; gap: 4px; width: min(92vw, 420px);
+  padding: 10px 14px; background: rgba(15, 7, 15, .92); border: 2px solid var(--laser); border-radius: 14px;
+  text-align: center; pointer-events: none;
+}
+.cerco-hud strong { font: 900 18px "Neco Cinzel", serif; color: var(--laser); letter-spacing: .05em; }
+.cerco-dica, .placar-cerco { font-size: 13px; color: var(--texto-2); }
+.vida { width: 100%; height: 12px; background: #3a0d14; border-radius: 6px; overflow: hidden; }
+.vida span { display: block; width: 100%; height: 100%; background: linear-gradient(90deg, #ff4f3a, #f8d46e); transition: width .2s; }
+.cerco-grito {
+  position: absolute; top: 40%; left: 50%; z-index: 3; translate: -50% -50%;
+  font: 900 clamp(40px, 12vw, 110px) "Neco Cinzel", serif; color: var(--dourado);
+  text-shadow: 0 4px 0 #8f1b2a, 0 0 30px rgba(255, 79, 58, .8); white-space: nowrap;
+  opacity: 0; pointer-events: none;
+}
+.cerco-grito.on { animation: grito 1.4s ease-out; }
+@keyframes grito { 0% { opacity: 0; scale: 3; } 15% { opacity: 1; scale: 1; } 75% { opacity: 1; } 100% { opacity: 0; scale: .9; } }
+.soldado { position: absolute; left: 0; top: 0; z-index: 1; padding: 8px; margin: -8px; cursor: pointer; touch-action: none; }
+.soldado.voando { transition: translate .6s ease-in, rotate .6s, opacity .6s; translate: var(--vx) -260px; rotate: 540deg; opacity: 0; pointer-events: none; }
+.soldado.sumindo { transition: opacity 1s; opacity: 0; pointer-events: none; }
+.desculpa {
+  position: absolute; bottom: calc(24px + env(safe-area-inset-bottom)); left: 50%; translate: -50% 0; z-index: 4;
+  padding: 14px 24px; background: var(--dourado); color: var(--escuro); border: 3px solid var(--escuro);
+  border-radius: 999px; font-weight: 700; font-size: 17px; cursor: pointer; white-space: nowrap;
+  box-shadow: 0 4px 0 #6b4a12; animation: pulsa 1s infinite;
+}
+@keyframes pulsa { 50% { scale: 1.06; } }
+.fugir {
+  position: absolute; top: 10px; right: 12px; z-index: 5; padding: 6px 14px; cursor: pointer;
+  background: rgba(15, 7, 15, .92); color: var(--texto); border: 1px solid var(--roxo); border-radius: 999px; font-size: 13px;
+}
+.neco-raiz.cercado .toast { display: none; }
+
+/* cerco mais bravo */
+.furia-cerco-2, .furia-cerco-3 { background: radial-gradient(ellipse at center, rgba(143, 27, 42, .3), rgba(80, 0, 10, .75)); }
+.furia-cerco-4 { background: radial-gradient(ellipse at center, rgba(180, 20, 30, .35), rgba(40, 0, 0, .88)); animation: tremor .35s infinite; }
+@keyframes tremor { 25% { translate: -3px 2px; } 50% { translate: 3px -2px; } 75% { translate: -2px -3px; } }
+
+/* chefe */
+.chefe { position: absolute; right: 2%; bottom: 0; z-index: 2; cursor: pointer; line-height: 0; transition: translate .9s ease-in, opacity .9s; animation: chefe-entra .8s cubic-bezier(.3, 1.4, .5, 1); }
+.chefe .spr { transform: scaleX(-1); filter: drop-shadow(0 0 16px rgba(255, 79, 58, .8)); }
+@keyframes chefe-entra { from { translate: 0 100%; } }
+.chefe.chefe-caiu { translate: 0 110%; opacity: 0; pointer-events: none; }
+.chefe-vida { position: absolute; top: -14px; left: 10%; right: 10%; height: 8px; background: #3a0d14; border-radius: 4px; overflow: hidden; line-height: normal; }
+.chefe-vida span { display: block; width: 100%; height: 100%; background: var(--laser); transition: width .2s; }
+.feixe-chefe {
+  position: absolute; z-index: 2; height: 10px; margin-top: -5px; border-radius: 5px; transform-origin: 0 50%;
+  background: linear-gradient(90deg, #fff3dc, var(--laser)); box-shadow: 0 0 18px 6px var(--laser);
+  opacity: 0; pointer-events: none;
+}
+.feixe-chefe.on { animation: feixe-chefe .6s ease-out; }
+@keyframes feixe-chefe { 0% { opacity: 1; scale: 0 1; } 30% { opacity: 1; scale: 1 1; } 100% { opacity: 0; scale: 1 1; } }
+.desculpa { transition: left .2s, bottom .2s; }
+
+/* comida pra acalmar a Neco */
+.fome { width: 100%; height: 10px; background: #2a1528; border-radius: 5px; overflow: hidden; margin-top: 4px; }
+.fome span { display: block; width: 100%; height: 100%; background: linear-gradient(90deg, #f8d46e, #ff9d3a); transition: width .4s; }
+.fome-txt { font-size: 12px; color: var(--dourado); }
+.bolsa { display: flex; align-items: center; justify-content: center; gap: 10px; pointer-events: auto; margin-top: 4px; }
+.inv { font-weight: 700; font-size: 15px; }
+.dar { padding: 6px 14px; background: var(--dourado); color: var(--escuro); border: 0; border-radius: 999px; font-weight: 700; cursor: pointer; }
+.dar:disabled { opacity: .35; cursor: default; }
+.comida { position: absolute; z-index: 3; padding: 10px; margin: -10px; cursor: pointer; line-height: 0; filter: drop-shadow(0 0 8px rgba(248, 212, 110, .9)); }
+.comida.caindo { animation: lata-cai 4.5s linear forwards; }
+@keyframes lata-cai { to { translate: 0 calc(100vh + 80px); rotate: 540deg; } }
+.comida.de-lado { animation: de-lado 5s linear forwards; translate: -80px 0; }
+.comida.de-lado.pra-esquerda { left: auto !important; right: 0; animation-name: de-lado-esq; translate: 80px 0; }
+@keyframes de-lado { to { translate: calc(100vw + 80px) 0; } }
+@keyframes de-lado-esq { to { translate: calc(-100vw - 80px) 0; } }
+.comida.de-lado .spr { animation-name: run, pinça; animation-duration: var(--t), .25s; animation-iteration-count: infinite; }
+@keyframes pinça { 50% { translate: 0 -3px; rotate: 4deg; } }
+.comida.parado { animation: brilha 1s infinite; }
+@keyframes brilha { 50% { scale: 1.15; } }
+.comida.coletado { transition: translate .35s ease-in, scale .35s, opacity .35s; translate: 0 -60vh; scale: .3; opacity: 0; pointer-events: none; animation: none; }
+.ladra { position: absolute; left: 0; z-index: 3; display: grid; justify-items: center; cursor: pointer; padding: 8px; margin: -8px; translate: -100px 0; animation: ladra-passa 7s linear forwards; }
+.ladra.pra-esquerda { left: auto; right: 0; translate: 100px 0; animation-name: ladra-passa-esq; }
+.ladra.pra-esquerda .corpo { transform: scaleX(-1); }
+@keyframes ladra-passa { to { translate: calc(100vw + 100px) 0; } }
+@keyframes ladra-passa-esq { to { translate: calc(-100vw - 100px) 0; } }
+.ladra .carga { margin-bottom: -10px; animation-name: run, pinça; animation-duration: var(--t), .3s; animation-iteration-count: infinite; }
+.ladra.apanhou .corpo { filter: brightness(2) sepia(1) hue-rotate(-30deg) saturate(4); }
+.comilona { position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 3; pointer-events: none; animation: surge .4s cubic-bezier(.2, 1.6, .4, 1); }
+.oferta { position: absolute; bottom: 14px; left: 0; z-index: 2; padding: 6px; background: none; border: 0; cursor: pointer; line-height: 0; translate: -90px 0; animation: de-lado 9s linear forwards; filter: drop-shadow(0 0 8px rgba(248, 212, 110, .9)); }
+.oferta .spr { animation-name: run, pinça; animation-duration: var(--t), .25s; animation-iteration-count: infinite; }
+
+/* fase de acalmar: comida pela página */
+.camada-comida { position: fixed; inset: 0; z-index: 24; overflow: hidden; pointer-events: none; }
+.camada-comida .comida, .camada-comida .ladra, .camada-comida .oferta { pointer-events: auto; }
+.raiva-hud {
+  position: fixed; left: 10px; top: 10px; z-index: 26; display: grid; gap: 3px; width: min(58vw, 240px);
+  padding: 8px 12px; background: rgba(15, 7, 15, .92); border: 2px solid var(--laser); border-radius: 12px;
+  pointer-events: none; animation: desce .35s ease-out;
+}
+.raiva-hud strong { font: 700 14px "Neco Cinzel", serif; color: var(--laser); }
+.raiva-hud small { font-size: 12px; color: var(--texto-2); }
+.raiva { height: 10px; background: #3a0d14; border-radius: 5px; overflow: hidden; }
+.raiva span { display: block; width: 100%; height: 100%; background: linear-gradient(90deg, #ff4f3a, #ff9d3a); transition: width .4s; }
+.voa-comida { position: fixed; z-index: 27; pointer-events: none; line-height: 0; transition: translate .5s ease-in, scale .5s ease-in; }
