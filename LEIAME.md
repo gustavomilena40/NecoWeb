@@ -5,6 +5,11 @@ O motor veio do site do [HV Awards](https://github.com/gustavomilena40/hv-awards
 
 ## Instalar
 
+**Pelo assistente:** rode `NecoWeb-Instalador.exe` e siga os passos. Ele copia a extensão pra `%LOCALAPPDATA%\NecoWeb`,
+sem pedir administrador. Pra tirar: "Aplicativos instalados" no Windows.
+
+**Direto desta pasta** (pra mexer no código):
+
 1. Abra `chrome://extensions` e ligue o **Modo do desenvolvedor**.
 2. **Carregar sem compactação** → escolha esta pasta.
 3. Recarregue as abas que já estavam abertas.
@@ -31,6 +36,7 @@ Ela não entra em `chrome://`, na Chrome Web Store nem em PDF (o Chrome não dei
 | `js/engine/`, `js/neco/motor/` | O motor: cenas, golpes, travessuras, vingança, galeria. Não sabe que está numa extensão. |
 | `css/pagina.css` | O único CSS que entra na página. O resto fica no Shadow DOM. |
 | `popup/` | As opções e o menu de cenas. |
+| `instalador/` | O assistente de instalação e desinstalação (C#) e o script que monta o exe. |
 | `testes/`, `ferramentas/` | Testes num Chrome separado; conversão dos efeitos. |
 
 **Como ela sabe em que aba está:** a aba visível grava o próprio id em `casa` no `chrome.storage.local`.
@@ -47,6 +53,19 @@ As outras veem a mudança e mandam a Neco embora. Não precisa de service worker
 Igual ao motor original: um objeto `{ id, tags, ms, peso, rodar(api) }` em `js/neco/motor/cenas/` e na lista de
 `cenas/index.js`. Com a tag `fundo` ou `festa`, ela entra no sorteio sozinha. Pra aparecer no menu do popup,
 ponha o id em `CENAS` (`popup/popup.js`). Id de ação não pode repetir id de cena.
+
+## O instalador
+
+```powershell
+powershell -ExecutionPolicy Bypass -File instalador\montar.ps1
+```
+
+Gera `dist\NecoWeb-Instalador.exe` com a versão do `manifest.json` e a extensão dentro. Usa só o que vem no Windows.
+Versão nova: aumente `version` no manifest, monte e mande o exe; quem já tem roda e ele troca os arquivos.
+
+- O Chrome não deixa programa instalar extensão de fora da loja, nem abrir `chrome://extensions`. Por isso os passos à mão.
+- A pasta instalada não pode mudar de lugar entre versões: o id da extensão (e as opções dela) sai do caminho.
+- O exe não é assinado: o Windows pode avisar "editor desconhecido" (Mais informações → Executar assim mesmo).
 
 ## O que mudou em relação ao motor do site
 
