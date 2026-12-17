@@ -51,7 +51,7 @@ export function apaziguar(neco) {
       voa.remove();
       raiva = Math.max(0, raiva - (tipo === "lata" ? 10 : 25));
       atualiza();
-      neco.tocarPor("comer", 1500);
+      neco.tocarPor("crab", 1500);
       som("orelhas");
       neco.falarJa(raiva === 0 ? "Nyaaa~" : tipo === "lata" ? sorteio(["Ração? …nyam.", "Só isso?", "Mais!"]) : sorteio(["CARANGUEJO! Nyam!", "Isso, nya!", "Mais um!"]), 1500);
       if (raiva === 0) terminar(true);
@@ -87,7 +87,7 @@ export function apaziguar(neco) {
     parar = null;
     if (ok) {
       baixarFuria();
-      neco.tocarPor("comer", 2200);
+      neco.tocarPor("crab", 2200);
       neco.falarJa(furia() > 0 ? "Barriga cheia… tô menos brava. Só um pouco." : "Nyaaa~ Barriga cheia. Tá perdoado, nya!", 4000);
     } else {
       neco.falarJa("Cansei de esperar comida. Continuo brava, hmpf.", 3500);

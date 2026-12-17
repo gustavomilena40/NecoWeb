@@ -4,6 +4,7 @@ import { ler, gravar } from "../core/memoria.js";
 
 export const PADRAO = {
   ligada: true,
+  quem: "aacc",        // a personagem: "aacc" (Neco-Arc) ou "chaos" (Neco Chaos)
   modo: "normal",      // "quieta" (só mora, não apronta) | "leve" | "normal" | "caos"
   mudo: false,
   ganho: 1,            // volume, de 0 a 2

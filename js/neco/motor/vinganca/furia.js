@@ -1,8 +1,10 @@
 // Fúria da Neco: nível 0–5 salvo na memória (furia, furia-t), um só pro navegador, baixando 1 nível a cada 20 min.
-// Com fúria, a Neco do header fica na pose "brava" e a raiz dela ganha .brava e .furia-N.
+// Com fúria, a Neco fica na pose brava (elenco.js) e a raiz dela ganha .brava e .furia-N.
 
 import { raiz } from "../../../core/ambiente.js";
 import { ler, gravar as lembrar } from "../../../core/memoria.js";
+import { personagem } from "../../../engine/sprite.js";
+import { ELENCO } from "../../../engine/elenco.js";
 import { estado } from "./estado.js";
 
 const DECAI_MS = 20 * 60 * 1000;
@@ -28,7 +30,7 @@ export function mostrarFuria() {
   raiz().classList.toggle("brava", n > 0);
   const neco = estado.neco;
   if (neco) {
-    const pose = n > 0 ? "brava" : "idle";
+    const pose = n > 0 ? ELENCO[personagem()].brava : "idle";
     if (neco.repouso !== pose) { neco.repouso = pose; neco.parada(); }
   }
 }

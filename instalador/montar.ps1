@@ -32,7 +32,7 @@ try {
 [assembly: System.Reflection.AssemblyFileVersion("$versao.0")]
 "@ | Out-File "$tmp\versao.cs" -Encoding utf8
 
-  $sprites = 'idle', 'vitoria', 'susto' | ForEach-Object { "/resource:$raiz\assets\neco\$_.png,$_.png" }
+  $sprites = 'idle', 'victory', 'ouch' | ForEach-Object { "/resource:$raiz\assets\neco\aacc\$_.png,$_.png" }
   & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /platform:anycpu /optimize+ /codepage:65001 `
     "/out:$dist\NecoWeb-Instalador.exe" "/win32icon:$tmp\neco.ico" "/win32manifest:$PSScriptRoot\app.manifest" `
     "/resource:$tmp\extensao.zip,extensao.zip" $sprites `

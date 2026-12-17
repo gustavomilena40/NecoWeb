@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "NecoWeb",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A Neco-Arc mora no seu navegador. Ninguém convidou.",
   "minimum_chrome_version": "114",
   "icons": {

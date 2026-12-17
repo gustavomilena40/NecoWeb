@@ -1,9 +1,9 @@
 // Travessuras em que a própria Neco age: laser, teleporte, fala, gigante.
 // Cada uma é async (n, alvo?) com n = a Neco principal (js/casa/moradora.js).
 
-import { aplicar, criar } from "../../../engine/sprite.js";
+import { achar, aplicar, criar, duracao } from "../../../engine/sprite.js";
 import { som } from "../../../engine/som.js";
-import { feixe } from "../../../engine/fx.js";
+import { feixe, olhoDe } from "../../../engine/fx.js";
 import { espera, sorteio, entre } from "../../../engine/rng.js";
 import { celular, camada } from "../../../engine/palco.js";
 import { marcar, umAlvo } from "../../../core/pagina.js";
@@ -32,13 +32,14 @@ export async function laser(n, alvo) {
     const r = a?.getBoundingClientRect();
     const x = r && r.left + r.width / 2, y = r && r.top + r.height / 2;
     if (r) n.olharPara(x);
-    n.tocar("laser");
-    await espera(320);
-    const p = n.spr.getBoundingClientRect();
-    const angulo = r ? Math.atan2(y - (p.top + p.height / 3), x - (p.left + p.width / 2)) : null;
-    feixe(n.spr, n.escala, { virado: n.virado, angulo });
-    if (a) setTimeout(() => queimar(a), 150);
-    await espera(900);
+    const t = n.tocar("laser");
+    const brilho = achar("laser").ms[0]; // o olho brilha, e aí o feixe sai
+    await espera(brilho);
+    if (!n.visivel || n.spr.dataset.anim !== "laser") return; // pegaram ela no meio
+    const olho = olhoDe(n.spr, n.escala, n.virado);
+    feixe(n.spr, n.escala, { virado: n.virado, angulo: r ? Math.atan2(y - olho.y, x - olho.x) : null });
+    if (a) setTimeout(() => queimar(a), 168); // quando o feixe chega ao comprimento todo
+    await espera(t - brilho + 60);
   }
 }
 
@@ -58,7 +59,7 @@ export function teleporte(n) {
 export async function fala(n) {
   const [texto, nome] = sorteio(FALAS);
   n.falarJa(texto, 3000);
-  n.tocar(sorteio(["hit", "cats", "phone"]));
+  n.tocar(sorteio(["taunt", "kiai", "phone", "lookback"]));
   som(nome);
   await espera(3000);
 }
@@ -75,7 +76,7 @@ export async function gigante(n) {
   n.falarJa("NYA.", 2500);
   await espera(2200);
   aplicar(g.firstChild, "laser", esc, { vezes: 1 });
-  await espera(1000);
+  await espera(duracao("laser"));
   g.classList.remove("sobe");
   await espera(900);
   g.remove();

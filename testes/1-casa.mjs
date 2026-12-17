@@ -6,13 +6,13 @@ await rodar(async (t) => {
   ok("chega na página (CSP rígida)", await ate(() => a.neco("i.aqui && i.neco.podePosar")));
   await a.screenshot({ path: "fotos/casa.png" });
   ok("sprite e CSS carregados, sem vazar o CSS da página", await a.neco(`(() => { const s = getComputedStyle(i.neco.spr);
-    const c = getComputedStyle(i.neco.caixa); return s.display === "block" && s.backgroundImage.includes("chrome-extension") && s.animationName === "run" && c.borderTopWidth === "0px"; })()`));
+    const c = getComputedStyle(i.neco.caixa); return s.display === "block" && s.backgroundImage.includes("chrome-extension") && i.neco.spr.getAnimations().length > 0 && c.borderTopWidth === "0px"; })()`));
   ok("imagem do sprite abre", await a.neco(`new Promise((r) => { const m = new Image(); m.onload = () => r(m.width > 0); m.onerror = () => r(false); m.src = getComputedStyle(i.neco.spr).backgroundImage.slice(5, -2); })`));
   ok("fontes abrem", await a.neco(`document.fonts.load('900 20px "Neco Cinzel"').then((f) => f.length === 1)`));
 
   // pegar e arremessar
   await a.neco("(i.neco.adiar(60000, 60000), i.neco.modo = 'parada', i.neco.parada(), 1)");
-  const meio = () => a.neco("(() => { const r = i.neco.spr.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()");
+  const meio = () => a.neco("(() => { const r = i.neco.toque.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()");
   let [x, y] = await meio();
   await a.mouse.move(x, y); await a.mouse.down();
   await a.mouse.move(x - 100, y - 200, { steps: 6 });
@@ -32,6 +32,11 @@ await rodar(async (t) => {
   ok("clique nela não tira o foco do campo", (await a.evaluate("document.activeElement.id")) === "campo");
   await a.click("#b");
   ok("a página continua clicável", (await a.evaluate("window.cliques")) === 1);
+
+  // golpe largo (o laser passa de mil pixels) não tapa a página
+  await ate(() => a.neco("performance.now() > i.neco.ocupadaAte"));
+  await a.neco("(i.neco.tocar('beam'), 1)");
+  ok("golpe largo não tapa a página", await a.neco("i.neco.spr.getBoundingClientRect().width > 1000 && document.elementFromPoint(i.neco.pes().x + (i.neco.virado ? -200 : 200), innerHeight - 60)?.localName !== 'neco-web'"));
 
   // digitando
   await a.type("#campo", "oi");
@@ -66,7 +71,9 @@ await rodar(async (t) => {
   await cfg({ ligada: false });
   ok("desliga", await ate(() => a.neco("!i.aqui && i.neco.sumida")));
   await cfg({ ligada: true, cartola: true, tamanho: 3 });
-  ok("religa, de cartola e maior", await ate(() => a.neco("i.aqui && i.neco.podePosar && i.neco.spr.dataset.anim.endsWith('-cartola') && i.neco.escala === 3")));
+  ok("religa, de cartola e maior", await ate(() => a.neco("i.aqui && i.neco.podePosar && !!i.neco.spr.querySelector('.chapeu') && i.neco.escala === 3")));
+  await cfg({ quem: "chaos" });
+  ok("troca pra Neco Chaos na hora", await ate(() => a.neco("i.neco.spr.style.backgroundImage.includes('/chaos/')")));
   await cfg({ bloqueados: ["127.0.0.1"] });
   ok("site bloqueado", await ate(() => a.neco("!i.aqui && i.neco.sumida")));
   await a.reload();

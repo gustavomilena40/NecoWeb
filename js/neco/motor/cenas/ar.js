@@ -33,12 +33,13 @@ export const arremessada = {
     const daEsq = Math.random() < 0.5;
     const a = m.ator();
     a.por(daEsq ? -60 : innerWidth + 60, r.top - 80);
-    await a.voar([[a.x, a.y], [r.cx + (daEsq ? -40 : 40), r.top - 50], [r.cx, r.cy]], { ms: 550, anim: "arremessada" });
+    await a.voar([[a.x, a.y], [r.cx + (daEsq ? -40 : 40), r.top - 50], [r.cx, r.cy]], { ms: 550, anim: "ar" });
     m.som("hidebu");
     m.treme();
-    a.tocar("hit");
+    a.tocar("ouch");
     a.falar("Hidebu!", 700);
     await m.espera(450);
-    await a.ir(r.cx + (daEsq ? 30 : -30), innerHeight + 120, { ms: 600, arco: 40, anim: "arremessada", easing: "ease-in" });
+    a.poseNoAr();
+    await a.ir(r.cx + (daEsq ? 30 : -30), innerHeight + 120, { ms: 600, arco: 40, easing: "ease-in" });
   },
 };

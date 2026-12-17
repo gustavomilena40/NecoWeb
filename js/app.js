@@ -6,7 +6,7 @@ import { configurar } from "./core/ambiente.js";
 import * as memoria from "./core/memoria.js";
 import { pausar, pausadoPor } from "./core/pausa.js";
 import { mexerNaPagina, umAlvo } from "./core/pagina.js";
-import { carregar as carregarSprites } from "./engine/sprite.js";
+import { carregar as carregarSprites, definirPersonagem, personagem, achar } from "./engine/sprite.js";
 import { som, setMudo, setGanho } from "./engine/som.js";
 import { espera } from "./engine/rng.js";
 import { criarLar } from "./casa/lar.js";
@@ -43,7 +43,7 @@ async function montar() {
   neco = new Moradora(casa, {
     aoClicar: () => {
       if (cutucada(neco) || reagirAoClique(neco)) return;
-      neco.tocar("hit");
+      neco.tocar("ouch", { sonora: true });
       if (!neco.timerFala) neco.falarJa("Burakkyua!");
       som("clique");
     },
@@ -67,7 +67,10 @@ function aplicarConfig() {
   travessurasLigadas(cfg.modo !== "quieta");
   setModo(cfg.modo);
   if (vingancaLigada() !== cfg.vinganca) vingancaLigada(cfg.vinganca);
-  neco.vestir({ escala: cfg.tamanho, cartola: cfg.cartola });
+  const outra = cfg.quem !== personagem();
+  definirPersonagem(cfg.quem);
+  if (outra) mostrarFuria(); // a pose brava é de cada uma
+  neco.vestir({ escala: cfg.tamanho, cartola: cfg.cartola, outra });
   if (cfg.galeria && !desfile) {
     galeriaPadrao().ligar(true);
     desfile = ligarDesfile(tapete, {
@@ -135,11 +138,21 @@ function chamar() {
 }
 
 // ---- pedidos do popup ----
+// Uma animação avulsa, com os sons. As que fazem laço (andar, dormir) tocam por 3 s.
+function mostrarAnimacao(anim) {
+  const s = achar(anim);
+  if (!s || !neco.podePosar || motor.ocupado()) return false;
+  neco.ocupadaAte = 0;
+  if (s.volta < 0 || s.total > 2500) neco.tocar(anim, { sonora: true });
+  else neco.tocarPor(anim, 3000);
+  return true;
+}
 async function atender(pedido) {
   if (pedido.tipo === "cena") {
     await chamar();
     if (!aqui) return { ok: false };
     if (pedido.id === "surpresa") return { ok: await Promise.race([aprontarAgora(), espera(300).then(() => true)]) };
+    if (pedido.id.startsWith("anim:")) return { ok: mostrarAnimacao(pedido.id.slice(5)) };
     return { ok: !!motor.rodar(pedido.id, umAlvo(), { apresentadora: neco }) };
   }
   return { host: location.hostname, aqui };

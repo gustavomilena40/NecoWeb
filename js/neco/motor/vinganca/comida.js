@@ -50,7 +50,7 @@ export function ladra(camada, { y = [0.35, 0.75], dura = 8000, ativo = () => tru
   if (chance(0.5)) el.classList.add("pra-esquerda");
   el.innerHTML = `<div class="spr carga"></div><div class="spr corpo"></div>`;
   aplicar(el.querySelector(".carga"), "caranguejo", esc * 0.9);
-  aplicar(el.querySelector(".corpo"), "ladra", esc);
+  aplicar(el.querySelector(".corpo"), "run", esc);
   let hp = 3;
   aoTocar(el, () => {
     if (!ativo() || hp <= 0) return;

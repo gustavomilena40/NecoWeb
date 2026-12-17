@@ -11,7 +11,7 @@
 
 import { raiz as raizDaNeco } from "../../core/ambiente.js";
 import { marcar } from "../../core/pagina.js";
-import { carregar } from "../../engine/sprite.js";
+import { carregar, personagem } from "../../engine/sprite.js";
 import { som as somPadrao } from "../../engine/som.js";
 import { espera, sorteio, pesado } from "../../engine/rng.js";
 import { confete } from "../../engine/fx.js";
@@ -43,9 +43,12 @@ export async function criarMotor({
   let ultima = null;
   let geracao = 0;
 
+  // cena com `de` é só de uma personagem
+  const cabe = (c) => !c.de || c.de === personagem();
+
   function rodar(id, alvo, ctx = {}) {
     const cena = cenas.get(id);
-    if (!cena || desligadas.has(id) || pausado()) return null;
+    if (!cena || desligadas.has(id) || !cabe(cena) || pausado()) return null;
     const slot = cena.mini ? "mini" : "grande";
     if (rodando[slot]) return null;
 
@@ -98,7 +101,7 @@ export async function criarMotor({
   const lista = ({ tags = [], exceto = [], maxMs = Infinity } = {}) =>
     [...cenas.values()].filter((c) =>
       (!tags.length || tags.some((t) => c.tags?.includes(t))) && !exceto.includes(c.id) && (c.ms ?? 3000) <= maxMs
-      && !desligadas.has(c.id));
+      && !desligadas.has(c.id) && cabe(c));
 
   return {
     camada,

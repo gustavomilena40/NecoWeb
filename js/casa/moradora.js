@@ -3,30 +3,22 @@
 // Pro motor ela é "a Neco principal" (n): tocar, tocarPor, golpe, falarJa, repouso, parada, spr, caixa,
 // virado, sumida, visivel, e pra cena "visita": pes, afundar, voltar.
 
-import { INFO, duracao } from "../engine/sprite.js";
+import { achar, duracao, personagem } from "../engine/sprite.js";
+import { ELENCO, VELOCIDADE } from "../engine/elenco.js";
 import { som } from "../engine/som.js";
-import { entre, sorteio, chance, pesado } from "../engine/rng.js";
+import { entre, sorteio, chance, pesado, espera } from "../engine/rng.js";
 import { criarLoop } from "../engine/loop.js";
 import { pausado } from "../core/pausa.js";
 import { alvosNaTela } from "../core/pagina.js";
 import { Ator } from "../neco/motor/ator.js";
-import { GOLPES, golpeLigado, duracaoGolpe, soltarEfeito } from "../neco/motor/golpes.js";
+import { GOLPES, comecarGolpe } from "../neco/motor/golpes.js";
 
 const GRAVIDADE = 2400;   // px/s²
 const ARRASTO_MIN = 6;    // px: menos que isso é clique
 const TOMBO = 1100;       // px/s: queda mais rápida que isso machuca
-const CORRIDA = { anim: "corre", v: 170, peso: 1.5 };
-const ANDARES = [
-  { anim: "walk", v: 70, peso: 5 },
-  CORRIDA,
-  { anim: "engatinha", v: 32, peso: 0.7 },
-  { anim: "cobra", v: 260, peso: 0.5 },
-];
-const POSES = [
-  { anim: "balanca", vezes: 3, peso: 3 }, { anim: "danca", vezes: 2, peso: 2 }, { anim: "phone", vezes: 7, peso: 1 },
-  { anim: "vitoria", vezes: 6, peso: 1 }, { anim: "continencia", vezes: 4, peso: 1 }, { anim: "brava", vezes: 5, peso: 1.5 },
-  { anim: "luta", vezes: 2, peso: 1 },
-];
+const LARGA = 80;         // px do sprite: animação mais larga que isso é golpe comprido, e ela vira pro lado com espaço
+const elenco = () => ELENCO[personagem()];
+const sortear = (lista) => pesado(lista.map(([anim, peso]) => ({ anim, peso }))).anim;
 
 export class Moradora {
   // aoClicar(): clicaram nela · aoParar(): parou num lugar (bom momento pra guardar a posição)
@@ -35,6 +27,11 @@ export class Moradora {
     this.ator.el.classList.add("moradora");
     this.caixa = this.ator.el;
     this.spr = this.ator.spr;
+    // quem recebe o mouse é esta área do tamanho do corpo: o desenho de um laser tem mais de mil pixels
+    // de largura e taparia a página
+    this.toque = document.createElement("div");
+    this.toque.className = "toque";
+    this.ator.corpo.append(this.toque);
     this.repouso = "idle";
     this.modo = "parada";       // parada | andando | caindo | segurada
     this.plataforma = null;     // elemento da página em que ela está em cima (null = chão da tela)
@@ -46,6 +43,7 @@ export class Moradora {
     this.adiar(3000, 5000);
     this.aoClicar = aoClicar;
     this.aoParar = aoParar;
+    this.toque.style.scale = escala;
     this.ligarPonteiro();
     this.loop = criarLoop((dt, agora) => this.update(dt, agora), { modo: "raf" });
   }
@@ -65,17 +63,33 @@ export class Moradora {
   parada() {
     clearTimeout(this.timer);
     this.ocupadaAte = 0;
-    if (this.podePosar) this.ator.pose(this.modo === "andando" ? this.andar.anim : this.repouso);
+    if (this.podePosar) this.ator.pose(this.modo === "andando" ? this.andar : this.repouso);
   }
   ocupar(ms) {
     clearTimeout(this.timer);
     this.ocupadaAte = performance.now() + ms;
     this.timer = setTimeout(() => this.parada(), ms);
   }
-  tocar(anim, { desde = 0 } = {}) {
-    const total = duracao(this.ator.anim(anim));
-    if (this.podePosar) { this.ator.tocar(anim, { desde }); this.ocupar(total - desde); }
-    return total;
+  // Uma passada da animação, no lugar. sonora: com os sons do jogo.
+  tocar(anim, { sonora = false } = {}) {
+    if (this.podePosar && achar(anim)) {
+      this.abrirEspaco(anim);
+      this.ocupar(this.ator.tocar(anim, { sonora }));
+    }
+    return duracao(anim);
+  }
+  // Uma animação atrás da outra; se algo interromper, o resto não acontece.
+  async emSequencia(anims, opts) {
+    for (const a of anims) {
+      if (!this.podePosar) return false;
+      const t = this.tocar(a, opts), ate = this.ocupadaAte;
+      await espera(t - 15);
+      if (this.ocupadaAte !== ate) return false;
+    }
+    return true;
+  }
+  abrirEspaco(anim) {
+    if (achar(anim).w > LARGA) this.olharPara(this.ator.x < innerWidth / 2 ? innerWidth : 0);
   }
   tocarPor(anim, ms) {
     if (this.podePosar) { this.ator.pose(anim); this.ocupar(ms); }
@@ -83,15 +97,12 @@ export class Moradora {
   // Golpe do índice nela mesma, sem sair do lugar. Devolve a duração (ms), ou 0 se não deu.
   golpe(id, { falar = true, som: comSom = true } = {}) {
     const g = GOLPES[id];
-    if (!g || !golpeLigado(id) || !INFO?.[g.anim] || !this.podePosar) return 0;
-    const total = duracaoGolpe(id);
-    this.ator.tocar(g.anim, { vezes: g.vezes ?? 1 });
+    if (!g || !achar(g.anim) || !this.podePosar) return 0;
+    this.abrirEspaco(g.anim);
+    const total = comecarGolpe(this.ator, id, { som: comSom });
+    if (!total) return 0;
     this.ocupar(total);
     if (falar && g.fala) this.falarJa(g.fala, Math.max(1200, total));
-    if (comSom && g.som) som(g.som);
-    if (g.fx) {
-      setTimeout(() => { if (!this.sumida) soltarEfeito(this.ator.corpo, g.fx.anim, this.escala, g.fx); }, g.fx.aos ?? 0);
-    }
     return total;
   }
 
@@ -171,7 +182,7 @@ export class Moradora {
     this.modo = "caindo";
     this.vx = vx;
     this.vy = vy;
-    this.ator.pose(Math.hypot(vx, vy) > 500 ? "arremessada" : "hit");
+    if (Math.hypot(vx, vy) > 500) this.ator.poseNoAr(); else this.ator.pose("held");
   }
   pousar() {
     const tombo = this.vy > TOMBO;
@@ -179,7 +190,12 @@ export class Moradora {
     this.vx = this.vy = 0;
     this.parada();
     if (tombo) {
-      this.tocar("cai");
+      // bate no chão, fica um instante e levanta
+      const { anim, trecho } = elenco().pouso;
+      const t = this.ator.tocar(anim, { trecho });
+      this.ocupar(t + duracao("getup"));
+      const ate = this.ocupadaAte;
+      setTimeout(() => { if (this.ocupadaAte === ate && this.podePosar) this.ator.tocar("getup"); }, t);
       this.falarJa(sorteio(["Gyafun!", "Ai, nya!", "Hidebu!", "Isso vai ter volta."]), 1500);
       som("gyafun");
     }
@@ -220,7 +236,7 @@ export class Moradora {
     let { x } = a;
     if (this.modo === "andando" && agora >= this.ocupadaAte) {
       const falta = this.destino - x;
-      const passo = this.andar.v * dt;
+      const passo = VELOCIDADE[this.andar] * this.escala * dt;
       if (Math.abs(falta) <= passo || (falta > 0 ? x >= max : x <= min)) this.chegar();
       else x += Math.sign(falta) * passo;
     }
@@ -231,7 +247,7 @@ export class Moradora {
 
   // ---- vida própria ----
   andarAte(x, { andar = null, aoChegar = null } = {}) {
-    this.andar = andar ?? pesado(ANDARES);
+    this.andar = andar ?? sortear(elenco().andares);
     this.destino = x;
     this.aoChegar = aoChegar;
     this.modo = "andando";
@@ -251,12 +267,16 @@ export class Moradora {
     this.adiar(2500, 8000);
     pesado([
       { peso: 5, fazer: () => this.andarAte(entre(min, max)) },
-      { peso: 3, fazer: () => {
-        const p = pesado(POSES);
-        this.tocarPor(p.anim, duracao(p.anim) * p.vezes);
-      } },
+      { peso: 3, fazer: () => this.tocar(sortear(elenco().gestos)) },
+      { peso: 0.5, fazer: () => this.cochilar() },
       { peso: 2, fazer: () => (this.plataforma ? this.cair(entre(-90, 90), -380) : this.subir()) },
     ]).fazer();
+  }
+  cochilar() {
+    const ms = entre(5000, 11000);
+    this.tocarPor(elenco().cochilo, ms);
+    const ate = this.ocupadaAte;
+    setTimeout(() => { if (this.ocupadaAte === ate && this.podePosar) this.tocar("getup"); }, ms - 20);
   }
   // Corre até debaixo de algo da página (sorteado, ou `el`) e pula em cima. Devolve false se não achou nada.
   subir(el = this.acharPlataforma()) {
@@ -264,7 +284,7 @@ export class Moradora {
     const r = el.getBoundingClientRect();
     const x = Math.min(innerWidth - 40, Math.max(40, entre(r.left + r.width * 0.2, r.right - r.width * 0.2)));
     this.plataforma = null;
-    this.andarAte(x, { andar: CORRIDA, aoChegar: () => this.pularEm(el) });
+    this.andarAte(x, { andar: "run", aoChegar: () => this.pularEm(el) });
     return true;
   }
   acharPlataforma() {
@@ -291,7 +311,7 @@ export class Moradora {
 
   // ---- a mão da pessoa: clicar, pegar, arremessar ----
   ligarPonteiro() {
-    const s = this.spr;
+    const s = this.toque;
     let p = null;
     s.addEventListener("pointerdown", (e) => {
       if (e.button || this.emRoteiro || this.sumida) return;
@@ -310,7 +330,7 @@ export class Moradora {
         this.aoChegar = null;
         this.plataforma = null;
         this.modo = "segurada";
-        this.ator.pose("hit");
+        this.ator.pose("held");
         this.caixa.classList.add("na-mao");
         this.falarJa(sorteio(["Me solta, nya!", "Ei!", "Pra onde a gente vai?", "Nyaaa!"]), 1500);
       }
@@ -338,10 +358,11 @@ export class Moradora {
     s.addEventListener("pointercancel", soltar);
   }
 
-  // Troca tamanho/cartola na hora.
-  vestir({ escala = this.ator.esc, cartola = this.ator.cartola } = {}) {
-    if (escala === this.ator.esc && cartola === this.ator.cartola) return;
+  // Troca tamanho/cartola na hora. outra: mudou a personagem.
+  vestir({ escala = this.ator.esc, cartola = this.ator.cartola, outra = false } = {}) {
+    if (!outra && escala === this.ator.esc && cartola === this.ator.cartola) return;
     this.ator.esc = escala;
+    this.toque.style.scale = escala;
     this.ator.cartola = cartola;
     this.parada();
   }

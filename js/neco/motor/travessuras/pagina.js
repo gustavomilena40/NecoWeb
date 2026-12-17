@@ -16,7 +16,7 @@ const NOMES_FALSOS = [
 export async function terremoto(n) {
   if (!mexerNaPagina()) return fala(n);
   alvosNaTela({ pontos: 80 }).forEach((a) => marcar(a, "terremoto", 900));
-  n.tocar("cats");
+  n.tocar("cheer");
   n.falarJa("TERREMOTO, NYA!", 2000);
   som("clique");
   await espera(900);

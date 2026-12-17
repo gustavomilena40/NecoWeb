@@ -6,9 +6,9 @@
 
 import { raiz as raizDaNeco } from "../../../core/ambiente.js";
 import { pausar, pausadoPor } from "../../../core/pausa.js";
-import { aplicar } from "../../../engine/sprite.js";
+import { aplicar, duracao } from "../../../engine/sprite.js";
 import { som } from "../../../engine/som.js";
-import { feixe } from "../../../engine/fx.js";
+import { feixe, olhoDe } from "../../../engine/fx.js";
 import { espera, entre, sorteio, chance } from "../../../engine/rng.js";
 import { celular } from "../../../engine/palco.js";
 import { criarLoop } from "../../../engine/loop.js";
@@ -30,7 +30,6 @@ class Soldado extends Entidade {
     const spr = document.createElement("div");
     spr.className = "spr";
     el.append(spr);
-    aplicar(spr, "walk", jogo.esc, { rapido: 2 + jogo.extra * 0.3 });
     const lado = Math.floor(Math.random() * 4);
     super({
       el, spr,
@@ -40,6 +39,8 @@ class Soldado extends Entidade {
     this.jogo = jogo;
     this.vel = entre(70, 130) * jogo.VEL * (raivosa ? 1.6 : 1) * (1 + jogo.mortas / 40);
     this.estado = "anda";
+    this.passo = this.vel > 170 ? "run" : "walk"; // rápida demais pra andar: corre
+    aplicar(spr, this.passo, jogo.esc);
     this.ultimoGolpe = 0;
     aoTocar(el, () => jogo.derrubar(this));
   }
@@ -49,11 +50,11 @@ class Soldado extends Entidade {
     const dx = alvo.x - c.x, dy = alvo.y - c.y;
     const dist = Math.hypot(dx, dy);
     if (dist > 26) {
-      if (this.estado === "ataca") { this.estado = "anda"; aplicar(this.spr, "walk", esc, { rapido: 2 }); }
+      if (this.estado === "ataca") { this.estado = "anda"; aplicar(this.spr, this.passo, esc); }
       this.x += (dx / dist) * this.vel * dt;
       this.y += (dy / dist) * this.vel * dt;
     } else {
-      if (this.estado !== "ataca") { this.estado = "ataca"; aplicar(this.spr, "cats", esc); }
+      if (this.estado !== "ataca") { this.estado = "ataca"; aplicar(this.spr, "shubaba", esc); }
       if (agora - this.ultimoGolpe > 1000) {
         this.ultimoGolpe = agora;
         this.jogo.somCurto("laser");
@@ -149,7 +150,7 @@ export async function cerco(n) {
       if (s.estado === "morta" || jogo.fim) return;
       s.estado = "morta";
       s.morrer();
-      aplicar(s.spr, "hit", jogo.esc, { vezes: 1 });
+      aplicar(s.spr, "ouch", jogo.esc, { vezes: 1 });
       s.el.classList.add("voando");
       s.el.style.setProperty("--vx", `${entre(-200, 200)}px`);
       setTimeout(() => s.el.remove(), 700);
@@ -198,7 +199,7 @@ export async function cerco(n) {
       if (jogo.fim || !chefe || chefe.vida <= 0) return;
       chefe.vida--;
       el.querySelector(".chefe-vida span").style.width = `${(chefe.vida / chefe.max) * 100}%`;
-      aplicar(spr, "hit", escChefe, { vezes: 1 });
+      aplicar(spr, "ouch", escChefe, { vezes: 1 });
       setTimeout(() => chefe && aplicar(spr, "idle", escChefe), 250);
       jogo.somCurto("clique");
       if (chefe.vida <= 0) {
@@ -217,13 +218,13 @@ export async function cerco(n) {
     aplicar(c.spr, "laser", c.escChefe, { vezes: 1 });
     setTimeout(() => {
       if (jogo.fim || chefe !== c) return;
-      const r = c.spr.getBoundingClientRect();
-      const olhoX = r.right - 23 * c.escChefe, olhoY = r.top + 15 * c.escChefe;
-      feixe(c.spr, c.escChefe, { virado: true, angulo: Math.atan2(alvo.y - olhoY, alvo.x - olhoX) });
+      if (c.spr.dataset.anim !== "laser") return; // levou um toque antes de atirar
+      const olho = olhoDe(c.spr, c.escChefe, true);
+      feixe(c.spr, c.escChefe, { virado: true, angulo: Math.atan2(alvo.y - olho.y, alvo.x - olho.x) });
       jogo.somCurto("laser");
       setTimeout(() => jogo.dano(5 + extra), 200);
     }, 320);
-    setTimeout(() => chefe === c && aplicar(c.spr, "idle", c.escChefe), 1000);
+    setTimeout(() => chefe === c && aplicar(c.spr, "idle", c.escChefe), duracao("laser"));
   }
 
   // comida: latas caem, caranguejos passam de lado, a Neco ladra carrega um caranguejo
@@ -258,7 +259,7 @@ export async function cerco(n) {
 
   function comer() {
     if (chefe) {
-      aplicar(chefe.spr, "comer", chefe.escChefe);
+      aplicar(chefe.spr, "crab", chefe.escChefe);
       chefe.ultimo = performance.now() + 2500;
       setTimeout(() => chefe && aplicar(chefe.spr, "idle", chefe.escChefe), 1800);
     } else {
@@ -266,7 +267,7 @@ export async function cerco(n) {
       c.className = "comilona";
       const s = document.createElement("div");
       s.className = "spr";
-      aplicar(s, "comer", celular() ? 3 : 4);
+      aplicar(s, "crab", celular() ? 3 : 4);
       c.append(s);
       raiz.append(c);
       setTimeout(() => c.remove(), 1800);
@@ -349,7 +350,7 @@ export async function cerco(n) {
       raiz.classList.add("nocaute");
       n.falarJa("Winning! Agora pede desculpa.", 4000);
       desculpa.hidden = false;
-      for (const s of cena) { s.estado = "ataca"; aplicar(s.spr, "cats", jogo.esc); }
+      for (const s of cena) { s.estado = "ataca"; aplicar(s.spr, "victory", jogo.esc); }
       await Promise.race([desculpou, saiu]);
       jogo.fim = "desculpa";
     }
@@ -366,7 +367,7 @@ export async function cerco(n) {
     gritar(fim === "vitoria" ? "VITÓRIA!" : fim === "alimentada" ? "ALIMENTADA!" : "Hmpf…", 2000);
     n.falarJa(frase, 4000);
     for (const s of cena) {
-      aplicar(s.spr, "dive", jogo.esc, { vezes: 1 });
+      aplicar(s.spr, "divein", jogo.esc, { vezes: 1 });
       s.el.classList.add("sumindo");
     }
     som("teleporte");

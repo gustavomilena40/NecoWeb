@@ -4,9 +4,8 @@
 
 /* ator: posicionado pelos pés (translate), o corpo vira, o balão não */
 .motor-ator { position: absolute; left: 0; top: 0; width: 0; height: 0; }
-/* efeito de golpe (motor/golpes.js): dentro do corpo, origem nos pés; "mistura" = brilho aditivo do original */
-.motor-fx { position: absolute; pointer-events: none; }
-.motor-fx.mistura { mix-blend-mode: screen; }
+/* efeito de golpe (motor/golpes.js): dentro do corpo, origem nos pés */
+.motor-corpo > .motor-fx { position: absolute; pointer-events: none; }
 .motor-corpo { position: absolute; left: 0; top: 0; width: 0; height: 0; }
 .motor-corpo > .spr { position: absolute; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .45)); }
 .motor-balao {

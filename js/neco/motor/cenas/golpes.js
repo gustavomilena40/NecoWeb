@@ -3,6 +3,8 @@
 // fala e grita sozinho. Tag "fundo": entram no caos de fundo do site (travessuras/catalogo.js).
 
 import { marcar } from "../../../core/pagina.js";
+import { achar } from "../../../engine/sprite.js";
+import { GOLPES } from "../golpes.js";
 
 const tudo = (lista) => Promise.all(lista);
 // x dentro da tela, com `margem` px de folga nas bordas
@@ -23,7 +25,7 @@ function chamuscar(alvo, ms = 2000) {
 
 // Fogaréu: a Neco sai de um portal do lado do alvo e cospe fogo nele. O alvo fica chamuscado 2 s.
 export const fogareu = {
-  id: "fogareu", tags: ["travessura", "fundo", "voto", "card"], ms: 2800, peso: 1.2,
+  id: "fogareu", tags: ["travessura", "fundo", "voto", "card"], ms: 3400, peso: 1.2,
   async rodar(m) {
     const { x, lado } = aoLado(m, 24);
     const a = m.ator({ lado });
@@ -41,8 +43,8 @@ export const boom = {
     const { r, esc } = m;
     const lado = r.cx > innerWidth / 2 ? 1 : -1;
     const a = m.ator({ lado });
-    await a.surgir(naTela(r.cx - 36 * esc * lado), r.bottom - 2); // o boom sai 36 px na frente: cai no meio do alvo
-    setTimeout(() => m.treme(), 480);
+    await a.surgir(naTela(r.cx - 43 * esc * lado), r.bottom - 2); // o boom sai 43 px na frente: cai no meio do alvo
+    setTimeout(() => m.treme(), 170);
     await m.golpe(a, "boom");
     await a.sumir();
   },
@@ -50,7 +52,7 @@ export const boom = {
 
 // Patadas: rajada de patas no alvo, duas vezes, e ele treme a cada uma.
 export const patadas = {
-  id: "patadas", tags: ["travessura", "fundo", "card"], ms: 2600,
+  id: "patadas", tags: ["travessura", "fundo", "card"], ms: 3800,
   async rodar(m) {
     const { x, lado } = aoLado(m, 30);
     const a = m.ator({ lado });
@@ -65,7 +67,7 @@ export const patadas = {
 
 // Combo: soco → chute → boom, tudo no alvo. Só o boom fala.
 export const combo = {
-  id: "combo", tags: ["travessura", "fundo"], ms: 3500,
+  id: "combo", tags: ["travessura", "fundo"], ms: 4800,
   async rodar(m) {
     const { x, lado } = aoLado(m, 24);
     const a = m.ator({ lado });
@@ -74,48 +76,45 @@ export const combo = {
     m.treme();
     await m.golpe(a, "chute", { falar: false, depois: null });
     m.treme();
-    setTimeout(() => m.treme(), 480);
+    setTimeout(() => m.treme(), 170);
     await m.golpe(a, "boom");
     await a.sumir();
   },
 };
 
-// Pilar: a Neco princesa brota no meio do alvo, um pilar de luz desce nela e chove confete.
+// Pilar: a Neco Archetype: Earth brota no meio do alvo e solta a coluna de luz e chove confete.
 export const pilar = {
   id: "pilar", tags: ["travessura", "fundo", "voto", "festa"], ms: 2600,
   async rodar(m) {
     const { r } = m;
     const a = m.ator();
     await a.surgir(naTela(r.cx), r.bottom - 2);
-    setTimeout(() => m.confete({ qtd: 24 }), 300);
+    setTimeout(() => m.confete({ qtd: 24 }), 500);
     await m.golpe(a, "pilar");
     await a.sumir();
   },
 };
 
-// Gigante: o gato gigante espia pela borda de baixo da tela, perto do alvo; a tela treme e ele volta.
+// Gigante: o gato gigante brota da borda de baixo da tela, perto do alvo, grita e afunda.
 export const gigante = {
   id: "gigante", tags: ["travessura", "fundo"], ms: 3000, peso: 0.8,
   async rodar(m) {
     const { r, esc } = m;
     const a = m.ator({ lado: r.cx > innerWidth / 2 ? -1 : 1 });
-    const alto = 190 * esc; // a tira "gigante" tem os pés 27 px abaixo do quadro
+    const s = achar(GOLPES.gigante.anim);
     const x = naTela(r.cx, 90 * esc);
-    const escondido = innerHeight + 27 * esc + alto;
-    a.por(x, escondido);
-    a.pose("gigante");
-    await a.ir(x, escondido - alto * 0.6, { ms: 450, virar: false, easing: "ease-out" });
-    m.treme();
-    await m.golpe(a, "gigante", { depois: "gigante" });
-    m.treme();
-    await m.golpe(a, "gigante", { falar: false, depois: "gigante" });
-    await a.ir(x, escondido, { ms: 400, virar: false, easing: "ease-in" });
+    const y = innerHeight + (s.pesY - s.h) * esc; // a base do desenho encosta na borda
+    a.por(x, y);
+    setTimeout(() => m.treme(), 150);
+    await m.golpe(a, "gigante", { depois: null });
+    await m.espera(500);
+    await a.ir(x, y + s.h * esc + 20, { ms: 400, virar: false, easing: "ease-in" });
   },
 };
 
-// Duelo: duas Necos, uma de cada lado. Uma fica séria e luta; a outra esquiva, e as duas afundam.
+// Duelo: duas Necos, uma de cada lado. Uma fica séria e luta; a outra se defende, e as duas afundam.
 export const duelo = {
-  id: "duelo", tags: ["travessura", "fundo"], ms: 3500, peso: 0.9,
+  id: "duelo", tags: ["travessura", "fundo"], ms: 5000, peso: 0.9,
   async rodar(m) {
     const { r, esc } = m;
     const meio = Math.max(r.width / 2, 40 * esc);
@@ -125,8 +124,8 @@ export const duelo = {
       e.surgir(naTela(r.cx - meio), r.bottom - 2),
       d.surgir(naTela(r.cx + meio), r.bottom - 2, { som: null }),
     ]);
-    await tudo([m.golpe(e, "seria"), m.espera(800).then(() => m.golpe(d, "esquiva", { falar: false }))]);
-    await tudo([m.golpe(e, "chute", { falar: false }), m.golpe(d, "esquiva")]);
+    await tudo([m.golpe(e, "seria"), m.espera(800).then(() => m.golpe(d, "defesa", { falar: false }))]);
+    await tudo([m.golpe(e, "chute", { falar: false }), m.golpe(d, "defesa")]);
     await tudo([e.sumir(), d.sumir()]);
   },
 };

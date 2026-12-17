@@ -19,9 +19,10 @@ let ganho = 1; // 0 a 2, por cima do volume de cada som (popup)
 export const setGanho = (v) => { ganho = Math.min(2, Math.max(0, +v || 0)); };
 const SIMULTANEOS = 2;
 const tocando = [];
+// nome: um dos sons do site (assets/neco/sons) ou "personagem/sons/S3" (os do jogo, por passo da animação)
 export function som(nome, volume = VOLUME) {
   if (!liberado || mudo) return;
-  const a = new Audio(url(`assets/neco/sons/${nome}.mp3`));
+  const a = new Audio(url(`assets/neco/${nome.includes("/") ? nome : `sons/${nome}`}.mp3`));
   a.volume = Math.min(1, Math.min(volume, VOLUME * 1.5) * ganho);
   while (tocando.length >= SIMULTANEOS) tocando.shift().pause();
   tocando.push(a);

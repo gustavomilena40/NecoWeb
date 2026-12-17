@@ -21,7 +21,7 @@ export const CAOS = {
   // o padrão de quem mora no navegador: apronta, mas deixa trabalhar
   normal: { intervalo: [35, 80], extra: 0.2, cenas: 0.5, maxMs: Infinity, soLeves: false },
   // só coisas pequenas, de vez em quando
-  leve: { intervalo: [90, 200], extra: 0, cenas: 0.5, maxMs: 3000, soLeves: true },
+  leve: { intervalo: [90, 200], extra: 0, cenas: 0.5, maxMs: 3600, soLeves: true },
 };
 // Tags das cenas que o modo caos solta sozinho.
 const TAGS = ["fundo", "festa"];

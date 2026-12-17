@@ -1,28 +1,29 @@
 // Efeitos visuais genéricos.
 
 import { raiz as raizDaNeco } from "../core/ambiente.js";
-import { INFO, aplicar, duracao } from "./sprite.js";
+import { achar, aplicar } from "./sprite.js";
 
-// Feixe real do laser (efeito do jogo), saindo do olho do sprite `spr` que está tocando "laser".
-// virado: o sprite está espelhado (olhando pra esquerda). angulo: mira (rad); sem ele, o feixe segue o olhar.
-// Devolve a posição do olho na tela.
-const ANG_FEIXE = -0.2; // inclinação natural dos dois feixes
-export function feixe(spr, esc, { virado = false, angulo = null } = {}) {
-  const f = INFO.feixe;
+// O olho (na tela) da Neco do sprite `spr`, que está tocando "laser". virado: olhando pra esquerda.
+export function olhoDe(spr, esc, virado = false) {
+  const s = achar(spr.dataset.anim), [dx, dy] = achar("feixe").olho;
   const r = spr.getBoundingClientRect();
-  // tiras com acessório em cima (ex.: "idle-cartola") têm `pad` linhas a mais no topo
-  const pad = INFO[spr.dataset.anim]?.pad ?? 0;
-  const ex = f.olhoX * esc, ey = (f.olhoY + pad) * esc;
-  const olho = { x: virado ? r.right - ex : r.left + ex, y: r.top + ey };
+  const x = (s.pesX + dx) * esc;
+  return { x: virado ? r.right - x : r.left + x, y: r.top + (s.pesY + dy) * esc };
+}
+
+// Feixe real do laser (partes do jogo montadas no NecoBrowser), saindo do olho. angulo: mira (rad); sem ele, vai reto.
+export function feixe(spr, esc, { virado = false, angulo = null } = {}) {
+  const f = achar("feixe");
+  const olho = olhoDe(spr, esc, virado);
   const el = document.createElement("div");
   el.className = "feixe spr";
-  aplicar(el, "feixe", esc, { vezes: 1 });
-  el.style.left = `${olho.x - f.origX * esc}px`;
-  el.style.top = `${olho.y - f.origY * esc}px`;
-  el.style.transformOrigin = `${f.origX * esc}px ${f.origY * esc}px`;
-  el.style.transform = angulo === null ? (virado ? "scaleX(-1)" : "") : `rotate(${angulo - ANG_FEIXE}rad)`;
+  const t = aplicar(el, "feixe", esc, { vezes: 1 });
+  el.style.left = `${olho.x - f.pesX * esc}px`;
+  el.style.top = `${olho.y - f.pesY * esc}px`;
+  el.style.transformOrigin = `${f.pesX * esc}px ${f.pesY * esc}px`;
+  el.style.transform = angulo === null ? (virado ? "scaleX(-1)" : "") : `rotate(${angulo}rad)`;
   raizDaNeco().append(el);
-  setTimeout(() => el.remove(), duracao("feixe") + 60);
+  setTimeout(() => el.remove(), t);
   return olho;
 }
 

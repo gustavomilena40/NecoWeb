@@ -7,7 +7,7 @@ await rodar(async (t) => {
   await p.neco("(i.neco.adiar = () => { i.neco.decidirEm = Infinity; }, i.neco.adiar(), 1)");
   const raiz = "document.querySelector('neco-web').shadowRoot.querySelector('.neco-raiz')";
   for (let k = 0; k < 5; k++) {
-    const [x, y] = await p.neco("(() => { const r = i.neco.spr.getBoundingClientRect(); return [r.x + r.width / 2, r.bottom - 25]; })()");
+    const [x, y] = await p.neco("(() => { const r = i.neco.toque.getBoundingClientRect(); return [r.x + r.width / 2, r.bottom - 25]; })()");
     await p.mouse.click(x, y); await dormir(250);
   }
   ok("5 cutucadas chamam o cerco", await ate(() => p.neco(`!!${raiz}.querySelector(".cerco")`)));
@@ -18,13 +18,13 @@ await rodar(async (t) => {
   await p.keyboard.press("Escape");
   ok("Esc foge", await ate(() => p.neco(`!${raiz}.querySelector(".cerco")`)));
   ok("não mexe no histórico", (await p.evaluate("history.length")) === hist && hist <= 2, hist);
-  ok("fúria sobe e ela fica brava", await ate(() => p.neco(`i.furia() === 1 && i.neco.repouso === "brava"`)));
+  ok("fúria sobe e ela fica brava", await ate(() => p.neco(`i.furia() === 1 && i.neco.repouso === "loaf"`)));
   ok("pede comida", await ate(() => p.neco(`!!${raiz}.querySelector(".raiva-hud")`)));
   ok("a comida aparece", await ate(() => p.neco(`!!${raiz}.querySelector(".camada-comida .comida, .camada-comida .ladra")`)));
   await p.screenshot({ path: "fotos/comida.png" });
 
   const q = await t.pagina("outra");
-  ok("a fúria vale na outra aba", await ate(() => q.neco(`i.aqui && i.furia() === 1 && i.neco.repouso === "brava"`)));
+  ok("a fúria vale na outra aba", await ate(() => q.neco(`i.aqui && i.furia() === 1 && i.neco.repouso === "loaf"`)));
   ok("o pedido de comida não fica pra trás", await ate(() => p.neco(`!${raiz}.querySelector(".raiva-hud")`)));
 
   // trocar de aba no meio do cerco encerra ele

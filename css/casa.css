@@ -15,15 +15,16 @@
 .neco-raiz button { font: inherit; color: inherit; }
 .neco-raiz [hidden] { display: none !important; }
 
-/* a Neco principal: só o sprite recebe o mouse; o resto da tela é da página */
+/* a Neco principal: só o corpo dela recebe o mouse; o resto da tela é da página */
 .casa { position: absolute; inset: 0; z-index: 34; overflow: hidden; }
-.moradora .motor-corpo > .spr:not(.motor-fx) {
+.moradora .toque {
+  position: absolute; left: -17px; top: -46px; width: 34px; height: 47px; transform-origin: 17px 46px;
   pointer-events: auto; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
 }
-.moradora.na-mao .motor-corpo > .spr { cursor: grabbing; }
+.moradora.na-mao .toque { cursor: grabbing; }
 .moradora .motor-balao { z-index: 1; }
 .cercado .casa { z-index: 61; }
-.cercado .moradora .spr { pointer-events: none !important; }
+.cercado .moradora .toque { pointer-events: none !important; }
 
 /* fúria acumulada */
 .brava .moradora .motor-corpo > .spr { filter: drop-shadow(0 0 4px rgba(255, 79, 58, .7)); }

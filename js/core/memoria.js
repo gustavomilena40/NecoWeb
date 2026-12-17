@@ -9,14 +9,17 @@ const area = globalThis.chrome?.storage?.local ?? null;
 
 export async function carregar() {
   if (area) {
-    Object.assign(cache, await area.get(null));
+    // escuta ANTES de ler: o que mudar durante a leitura não se perde (e vale mais que o valor lido)
+    const novos = new Set();
     chrome.storage.onChanged.addListener((mudou, onde) => {
       if (onde !== "local") return;
       for (const [k, { newValue }] of Object.entries(mudou)) {
+        novos.add(k);
         if (newValue === undefined) delete cache[k]; else cache[k] = newValue;
         ouvintes.forEach((fn) => fn(k, newValue));
       }
     });
+    for (const [k, v] of Object.entries(await area.get(null))) if (!novos.has(k)) cache[k] = v;
     return;
   }
   for (const k of Object.keys(localStorage)) {

@@ -81,7 +81,7 @@ export const COMENTARIOS = [
 // Comentário curto (às vezes com animação). Não checa pausa: quem chama decide.
 export function comentarJa(n) {
   n.falarJa(sorteio(COMENTARIOS), 1800);
-  if (chance(0.3)) n.tocar(sorteio(["hit", "cats"]));
+  if (chance(0.3)) n.tocar(sorteio(["taunt", "lookback"]));
 }
 
 // Ações que servem de reação a um voto (aceitam alvo), menos as `exceto`.

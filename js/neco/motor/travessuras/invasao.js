@@ -36,7 +36,7 @@ export async function horda(n) {
     f.style.animationDelay = `${i * 0.3 + entre(0, .2)}s`;
     f.style.animationDuration = `${entre(3, 5)}s`;
     f.style.bottom = `${entre(0, 30)}px`;
-    f.append(criar(sorteio(["walk", "walk", "cats"]), celular() ? 1 : 1.5, { rapido: 2 }));
+    f.append(criar("run", celular() ? 1 : 1.5));
     camada().append(f);
     setTimeout(() => f.remove(), 9000);
   }
@@ -53,9 +53,9 @@ export async function chuva(n) {
     w.className = "cai";
     w.style.left = `${entre(-5, 95)}%`;
     w.style.setProperty("--d", `${entre(1.8, 3.6)}s`);
-    w.style.setProperty("--r", `${entre(-720, 720)}deg`);
+    w.style.setProperty("--r", "0deg");
     w.style.animationDelay = `${entre(0, 1.5)}s`;
-    w.append(criar(sorteio(["hit", "idle", "dive", "cats"]), entre(1, 2.5)));
+    w.append(criar(sorteio(["blown", "m_fly", "tumble"]), sorteio([1, 1.5, 2])));
     c.append(w);
     setTimeout(() => w.remove(), 6000);
   }
@@ -66,7 +66,7 @@ export async function persegue(n) {
   if (matchMedia("(hover: none)").matches) return chuva(n);
   const p = document.createElement("div");
   p.className = "perseguidora";
-  const spr = criar("walk", 2, { rapido: 1.5 });
+  const spr = criar("run", 2);
   p.append(spr);
   camada().append(p);
   let x = innerWidth / 2, y = innerHeight / 2;

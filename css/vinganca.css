@@ -82,7 +82,7 @@
 .comida.de-lado.pra-esquerda { left: auto !important; right: 0; animation-name: de-lado-esq; translate: 80px 0; }
 @keyframes de-lado { to { translate: calc(100vw + 80px) 0; } }
 @keyframes de-lado-esq { to { translate: calc(-100vw - 80px) 0; } }
-.comida.de-lado .spr { animation-name: run, pinça; animation-duration: var(--t), .25s; animation-iteration-count: infinite; }
+.comida.de-lado .spr { animation-name: pinça; animation-duration: .25s; animation-iteration-count: infinite; }
 @keyframes pinça { 50% { translate: 0 -3px; rotate: 4deg; } }
 .comida.parado { animation: brilha 1s infinite; }
 @keyframes brilha { 50% { scale: 1.15; } }
@@ -92,11 +92,11 @@
 .ladra.pra-esquerda .corpo { transform: scaleX(-1); }
 @keyframes ladra-passa { to { translate: calc(100vw + 100px) 0; } }
 @keyframes ladra-passa-esq { to { translate: calc(-100vw - 100px) 0; } }
-.ladra .carga { margin-bottom: -10px; animation-name: run, pinça; animation-duration: var(--t), .3s; animation-iteration-count: infinite; }
+.ladra .carga { margin-bottom: -10px; animation-name: pinça; animation-duration: .3s; animation-iteration-count: infinite; }
 .ladra.apanhou .corpo { filter: brightness(2) sepia(1) hue-rotate(-30deg) saturate(4); }
 .comilona { position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 3; pointer-events: none; animation: surge .4s cubic-bezier(.2, 1.6, .4, 1); }
 .oferta { position: absolute; bottom: 14px; left: 0; z-index: 2; padding: 6px; background: none; border: 0; cursor: pointer; line-height: 0; translate: -90px 0; animation: de-lado 9s linear forwards; filter: drop-shadow(0 0 8px rgba(248, 212, 110, .9)); }
-.oferta .spr { animation-name: run, pinça; animation-duration: var(--t), .25s; animation-iteration-count: infinite; }
+.oferta .spr { animation-name: pinça; animation-duration: .25s; animation-iteration-count: infinite; }
 
 /* fase de acalmar: comida pela página */
 .camada-comida { position: fixed; inset: 0; z-index: 24; overflow: hidden; pointer-events: none; }

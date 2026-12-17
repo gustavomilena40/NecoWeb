@@ -8,29 +8,27 @@ import { Entidade } from "../../../engine/entidade.js";
 import { criarCena } from "../../../engine/cena.js";
 import { criarLoop } from "../../../engine/loop.js";
 import { entre, sorteio, chance } from "../../../engine/rng.js";
-import { INFO } from "../../../engine/sprite.js";
+import { INFO, achar } from "../../../engine/sprite.js";
+import { VELOCIDADE } from "../../../engine/elenco.js";
 import { pausado as pausadoCore } from "../../../core/pausa.js";
 import { Ator } from "../ator.js";
 
-// Jeitos de andar: velocidade (px/s) e, no walk, a anim acelerada junto.
+// Jeitos de andar. A velocidade é a do elenco.js; `rapido` acelera o passo e a animação juntos, sem patinar.
 export const ANDARES = {
-  walk: { v: [45, 95], peso: 3, rapido: [1, 1.6] },
-  corre: { v: [130, 190], peso: 2 },
-  saltita: { v: [60, 100], peso: 2 },
-  engatinha: { v: [25, 45], peso: 1 },
-  cats: { v: [70, 120], peso: 1 },
-  // voo de cobra (o meio do dash) em loop do começo ao fim da travessia, sem parar pra pose
-  cobra: { v: [220, 300], peso: 1, semPose: true },
+  walk: { peso: 5, rapido: [0.9, 1.5] },
+  run: { peso: 2, rapido: [0.7, 1] },
+  slide: { peso: 1, semPose: true },
 };
 // Poses no meio do caminho (anim, vezes).
 export const POSES = [
-  { anim: "continencia", vezes: 3 },
-  { anim: "danca", vezes: 1 },
-  { anim: "luta", vezes: 2 },
+  { anim: "salute", vezes: 2 },
+  { anim: "sway", vezes: 1 },
+  { anim: "pose", vezes: 1 },
+  { anim: "taunt", vezes: 2 },
 ];
 
 function sortearAndar(lista) {
-  const ok = lista.filter((a) => ANDARES[a] && (!INFO || INFO[a]));
+  const ok = lista.filter((a) => ANDARES[a] && achar(a));
   const total = ok.reduce((s, a) => s + ANDARES[a].peso, 0);
   let r = Math.random() * total;
   for (const a of ok) if ((r -= ANDARES[a].peso) < 0) return a;
@@ -50,8 +48,8 @@ export class Passante extends Entidade {
     this.largura = largura;
     this.andar = sortearAndar(andares);
     const a = ANDARES[this.andar];
-    this.v = (praDireita ? 1 : -1) * entre(...a.v);
     this.rapido = a.rapido ? entre(...a.rapido) : 1;
+    this.v = (praDireita ? 1 : -1) * VELOCIDADE[this.andar] * esc * this.rapido;
     this.andando();
     // vai parar pra uma pose? (num ponto entre 25% e 75% da travessia)
     this.pararEm = !ANDARES[this.andar]?.semPose && chance(pose) ? entre(0.25, 0.75) * largura : null;
@@ -71,7 +69,7 @@ export class Passante extends Entidade {
     this.x += this.v * dt;
     if (this.pararEm != null && (antes - this.pararEm) * (this.x - this.pararEm) <= 0) {
       this.pararEm = null;
-      const p = sorteio(POSES.filter((p) => !INFO || INFO[p.anim]));
+      const p = sorteio(POSES);
       if (p) this.parada = this.ator.tocar(p.anim, { vezes: p.vezes }) / 1000 || 0;
     }
     if (this.x < -140 || this.x > this.largura + 140) {

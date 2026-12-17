@@ -39,7 +39,7 @@ export async function carimbo(n, alvo) {
   const el = sobre(a, "carimbo-area");
   el.innerHTML = `<span class="carimbo">${sorteio(CARIMBOS)}</span>`;
   el.firstChild.style.rotate = `${entre(-18, -6)}deg`;
-  n.tocar("hit");
+  n.tocar("punch");
   n.falarJa("Carimbado!", 2000);
   som("clique");
   marcar(a, "treme", 500);
@@ -69,7 +69,7 @@ export async function mordida(n, alvo) {
   const a = alvoOu(alvo);
   if (!a) return fala(n);
   const el = sobre(a, "lado");
-  el.append(criar("comer", 1.6));
+  el.append(criar("crab", 1.5));
   n.falarJa("Nhac!", 1500);
   marcar(a, "comido", 1400);
   await espera(1400);
@@ -91,10 +91,10 @@ export async function gatinhos(n, alvo) {
     g.style.setProperty("--dx", `${Math.cos(ang) * raio}px`);
     g.style.setProperty("--dy", `${Math.sin(ang) * raio}px`);
     g.style.animationDelay = `${i * 60}ms`;
-    g.append(criar("cats", 1));
+    g.append(criar("cheer", 1));
     el.append(g);
   }
-  n.tocar("cats");
+  n.tocar("cheer");
   n.falarJa("Gatinhos de apoio, nya!", 2200);
   som("orelhas");
   await espera(1900);

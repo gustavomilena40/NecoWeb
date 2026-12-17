@@ -86,7 +86,7 @@ function oferenda() {
     chao.remove();
     som("orelhas");
     baixarFuria();
-    neco.tocarPor("comer", 2200);
+    neco.tocarPor("crab", 2200);
     neco.falarJa(furia() > 0 ? "Nyam… tô um pouco menos brava." : "Nyaaa~ Tá perdoado, nya!", 3000);
   });
 }

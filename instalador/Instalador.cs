@@ -146,25 +146,26 @@ static class Chrome {
 
 // A Neco do cabeçalho: uma tira de quadros com fundo transparente, ampliada sem borrar.
 class Sprite : Control {
-  Image tira; int quadros, i; readonly Timer relogio = new Timer();
+  Image tira; int larg, quadros, i; readonly Timer relogio = new Timer();
   public Sprite() {
     SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint, true);
     TabStop = false;
     relogio.Tick += delegate { i = (i + 1) % quadros; Invalidate(); };
   }
-  public void Por(string nome, int n, int ms) {
+  // Folha de uma linha só, com 2 px entre os quadros.
+  public void Por(string nome, int w, int n, int ms) {
     tira = Image.FromStream(Lar.Recurso(nome + ".png"));
-    quadros = n; i = 0; relogio.Interval = ms;
+    larg = w; quadros = n; i = 0; relogio.Interval = ms;
     relogio.Enabled = SystemInformation.IsMenuAnimationEnabled; // quem desligou as animações no Windows vê ela parada
     Invalidate();
   }
   protected override void OnPaint(PaintEventArgs e) {
     if (tira == null) return;
-    int w = tira.Width / quadros, z = Math.Max(1, Math.Min(Height / tira.Height, Width / w));
+    int w = larg, z = Math.Max(1, Math.Min(Height / tira.Height, Width / w));
     e.Graphics.InterpolationMode = InterpolationMode.NearestNeighbor;
     e.Graphics.PixelOffsetMode = PixelOffsetMode.Half;
     e.Graphics.DrawImage(tira, new Rectangle((Width - w * z) / 2, Height - tira.Height * z, w * z, tira.Height * z),
-      new Rectangle(w * i, 0, w, tira.Height), GraphicsUnit.Pixel);
+      new Rectangle((w + 2) * i, 0, w, tira.Height), GraphicsUnit.Pixel);
   }
   protected override void Dispose(bool sim) { if (sim) relogio.Dispose(); base.Dispose(sim); }
 }
@@ -230,7 +231,7 @@ class Janela : Form {
 
   void TelaInicio() {
     bool tem = Lar.Instalada;
-    neco.Por("idle", 5, 133);
+    neco.Por("idle", 30, 8, 150);
     Tela(tem ? "Ela já mora aqui. Dá pra atualizar." : "Ela quer morar no seu Chrome. Ninguém convidou.",
       new Control[] {
         Par(tem ? "A versão " + Lar.Versao + " entra no lugar da que está instalada. As opções dela continuam as mesmas."
@@ -252,7 +253,7 @@ class Janela : Form {
   }
 
   void TelaPassos() {
-    neco.Por("idle", 5, 133);
+    neco.Por("idle", 30, 8, 150);
     Tela("Arquivos copiados. Agora é no Chrome:", new Control[] {
         Passos(
           new Passo("O botão abre o Chrome e copia o endereço. Cole na barra (Ctrl+V) e aperte Enter.", "Abrir o Chrome", AbrirChrome),
@@ -266,7 +267,7 @@ class Janela : Form {
   }
 
   void TelaAtualizada() {
-    neco.Por("idle", 5, 133);
+    neco.Por("idle", 30, 8, 150);
     Tela("Arquivos trocados. Falta o Chrome perceber:", new Control[] {
         Passos(
           new Passo("O botão abre o Chrome e copia o endereço. Cole na barra (Ctrl+V) e aperte Enter.", "Abrir o Chrome", AbrirChrome),
@@ -278,7 +279,7 @@ class Janela : Form {
   }
 
   void TelaPronto() {
-    neco.Por("vitoria", 2, 133);
+    neco.Por("victory", 37, 2, 133);
     Tela("Pronto. Agora é com ela.", new Control[] {
         Par("Abra um site qualquer e espere um pouco: ela chega sozinha."),
         Par("Pra deixar ela mais quieta, tirar o som ou bloquear um site, clique no ícone de quebra-cabeça do Chrome e depois em NecoWeb."),
@@ -287,7 +288,7 @@ class Janela : Form {
   }
 
   void TelaDesinstalar() {
-    neco.Por("idle", 5, 133);
+    neco.Por("idle", 30, 8, 150);
     Tela("Vai mesmo mandar ela embora?", new Control[] {
         Passos(
           new Passo("O botão abre o Chrome e copia o endereço. Cole na barra (Ctrl+V) e aperte Enter.", "Abrir o Chrome", AbrirChrome),
@@ -304,7 +305,7 @@ class Janela : Form {
     catch (Exception erro) { TelaErro("Não consegui apagar a pasta da Neco.", erro, delegate { Desinstalar(); }); return; }
     finally { Cursor = Cursors.Default; }
     apagarSobra = true;
-    neco.Por("susto", 1, 1000);
+    neco.Por("ouch", 37, 1, 1000);
     Tela("Ela foi embora.", new Control[] {
         Par("Os arquivos da NecoWeb foram apagados deste computador."),
         Par("Se ela ainda aparecer em alguma aba, recarregue a aba.", Texto2),
@@ -313,7 +314,7 @@ class Janela : Form {
   }
 
   void TelaErro(string oque, Exception erro, EventHandler denovo) {
-    neco.Por("susto", 1, 1000);
+    neco.Por("ouch", 37, 1, 1000);
     Tela(oque, new Control[] {
         Par("Algum programa pode estar usando os arquivos. Feche o Chrome e as janelas abertas na pasta da Neco e tente de novo."),
         Par(erro.Message, Texto2),
